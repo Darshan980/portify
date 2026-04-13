@@ -492,6 +492,195 @@ function LessonCard({
   return <Link href={`/lessons/${lesson.id}`} style={{ textDecoration: 'none', display: 'block' }}>{cardContent}</Link>
 }
 
+/* ─── Sidebar ───────────────────────────────────── */
+function Sidebar({
+  activeChapterKey,
+  activeLessonId,
+  completedCounts,
+  unlocked,
+  onChapterClick,
+}: {
+  activeChapterKey: ChapterKey
+  activeLessonId: number | null
+  completedCounts: Record<ChapterKey, number>
+  unlocked: Record<ChapterKey, boolean>
+  onChapterClick: (key: ChapterKey) => void
+}) {
+  // Load initial state from localStorage
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
+    const stored = getSidebarState()
+    // Always expand the active chapter; apply user overrides for others
+    const result: Record<string, boolean> = {}
+    for (const ch of CHAPTERS) {
+      if (ch.key === activeChapterKey) {
+        result[ch.key] = true
+      } else {
+        const completedAll = completedCounts[ch.key] === ch.lessons.length && ch.lessons.length > 0
+        // User override wins; default: collapse completed + locked, expand in-progress
+        result[ch.key] = stored.expandedChapters[ch.key] ?? !completedAll
+      }
+    }
+    return result
+  })
+
+  const toggleChapter = (key: ChapterKey) => {
+    if (key === activeChapterKey) return // active chapter always stays expanded
+    setExpanded(prev => {
+      const next = { ...prev, [key]: !prev[key] }
+      saveSidebarState({ expandedChapters: next, lastActiveChapter: activeChapterKey })
+      return next
+    })
+  }
+
+  return (
+    <nav
+      aria-label="Course chapters"
+      style={{
+        width: 240, flexShrink: 0,
+        background: '#020617',
+        borderRight: '1px solid var(--lp-border)',
+        padding: '16px 12px',
+        position: 'sticky',
+        top: 54,      // below the top bar (~54px tall)
+        height: 'calc(100vh - 54px)',
+        overflowY: 'auto',
+      }}
+    >
+      {CHAPTERS.map(ch => {
+        const isActive   = ch.key === activeChapterKey
+        const isUnlocked = unlocked[ch.key]
+        const done       = completedCounts[ch.key]
+        const total      = ch.lessons.length
+        const isComplete = done === total && total > 0
+        const isOpen     = expanded[ch.key] ?? false
+
+        return (
+          <div key={ch.key} style={{ marginBottom: 18 }}>
+            {/* Chapter header */}
+            <button
+              onClick={() => isUnlocked ? toggleChapter(ch.key) : undefined}
+              aria-expanded={isOpen}
+              aria-label={`${ch.title} chapter, ${done} of ${total} complete`}
+              style={{
+                width: '100%', background: 'none', border: 'none',
+                cursor: isUnlocked ? 'pointer' : 'default',
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '6px 4px', borderRadius: 6,
+                marginBottom: 4,
+              }}
+            >
+              {/* Chevron */}
+              <span style={{ color: isUnlocked ? 'var(--lp-secondary)' : 'var(--lp-disabled)', flexShrink: 0 }}>
+                {isOpen
+                  ? <ChevronDown size={12} aria-hidden />
+                  : <ChevronRight size={12} aria-hidden />}
+              </span>
+
+              {/* Chapter title */}
+              <span style={{
+                fontSize: 10, fontWeight: 800, letterSpacing: 1.2,
+                textTransform: 'uppercase',
+                color: isActive ? ch.accentColor : isUnlocked ? 'var(--lp-secondary)' : 'var(--lp-disabled)',
+                flex: 1, textAlign: 'left',
+              }}>
+                {ch.title}
+              </span>
+
+              {/* Progress badge */}
+              <span style={{
+                fontSize: 10, fontWeight: 700,
+                color: isComplete ? '#22c55e' : 'var(--lp-disabled)',
+                whiteSpace: 'nowrap',
+              }}>
+                {isComplete ? `${done}/${total} ✓` : `${done}/${total}`}
+              </span>
+            </button>
+
+            {/* Chapter progress bar */}
+            <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 99, height: 3, marginBottom: 6, overflow: 'hidden' }}>
+              <div style={{
+                width: `${total > 0 ? (done / total) * 100 : 0}%`,
+                height: '100%', borderRadius: 99,
+                background: isComplete ? '#22c55e' : ch.accentColor,
+                opacity: isUnlocked ? 1 : 0.3,
+                transition: 'width 0.4s ease',
+              }} />
+            </div>
+
+            {/* Lesson list (collapsible) */}
+            {isOpen && (
+              <div>
+                {ch.lessons.map(lesson => {
+                  const isLessonActive = lesson.id === activeLessonId
+                  const isDone = lesson.status === 'done'
+                  const isLocked = lesson.status === 'locked' || !isUnlocked
+
+                  return (
+                    <div
+                      key={lesson.id}
+                      className="lp-sidebar-item"
+                      onClick={() => !isLocked && onChapterClick(ch.key)}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 8,
+                        padding: '6px 8px', borderRadius: 7,
+                        marginBottom: 2, cursor: isLocked ? 'default' : 'pointer',
+                        borderLeft: isLessonActive ? `3px solid ${ch.accentColor}` : '3px solid transparent',
+                        background: isLessonActive ? `rgba(${ch.key === 'basics' ? '34,197,94' : ch.key === 'specialMoves' ? '139,92,246' : ch.key === 'checkmates' ? '239,68,68' : '59,130,246'},0.1)` : 'transparent',
+                      }}
+                    >
+                      {/* State icon */}
+                      <span style={{ flexShrink: 0, fontSize: 10 }}>
+                        {isLocked
+                          ? <Lock size={10} color="var(--lp-disabled)" aria-label="locked" />
+                          : isDone
+                          ? <CheckCircle size={10} color="#22c55e" aria-label="completed" />
+                          : isLessonActive
+                          ? <Play size={10} color={ch.accentColor} aria-label="active" />
+                          : <BookOpen size={10} color="var(--lp-muted)" aria-label="available" />}
+                      </span>
+
+                      {/* Lesson name */}
+                      <span style={{
+                        fontSize: 12, flex: 1,
+                        color: isLocked
+                          ? 'var(--lp-disabled)'
+                          : isDone
+                          ? '#4b5563'
+                          : isLessonActive
+                          ? 'var(--lp-text)'
+                          : 'var(--lp-secondary)',
+                        fontWeight: isLessonActive ? 600 : 400,
+                      }}>
+                        {lesson.title}
+                      </span>
+                    </div>
+                  )
+                })}
+
+                {/* Review shortcut for completed chapters */}
+                {isComplete && (
+                  <div style={{ paddingLeft: 8, marginTop: 4 }}>
+                    <button
+                      onClick={() => onChapterClick(ch.key)}
+                      style={{
+                        background: 'none', border: 'none', cursor: 'pointer',
+                        fontSize: 11, color: 'var(--lp-muted)',
+                        display: 'flex', alignItems: 'center', gap: 4,
+                      }}
+                    >
+                      <RotateCcw size={10} /> Review ↗
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
 export default function LessonsPage() {
   const nextLesson = getNextLesson(CHAPTERS)
   return (
