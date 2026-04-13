@@ -25,6 +25,7 @@ interface Chapter {
   key: ChapterKey
   title: string
   accentColor: string
+  accentRgb: string        // RGB components, e.g. "34,197,94"
   accentGradient: string
   lessons: Lesson[]
 }
@@ -93,6 +94,7 @@ const CHAPTERS: Chapter[] = [
     key: 'basics',
     title: 'Basics',
     accentColor: '#22C55E',
+    accentRgb: '34,197,94',
     accentGradient: 'linear-gradient(135deg,#22c55e,#16a34a)',
     lessons: [
       { id: 11, title: 'Introduction',   icon: '♟', xp: 15, steps: 4, status: 'done',      desc: "A gentle intro to the world's greatest strategy game.", completedSteps: 4 },
@@ -108,6 +110,7 @@ const CHAPTERS: Chapter[] = [
     key: 'specialMoves',
     title: 'Special Moves',
     accentColor: '#8B5CF6',
+    accentRgb: '139,92,246',
     accentGradient: 'linear-gradient(135deg,#8b5cf6,#6d28d9)',
     lessons: [
       { id: 31, title: 'Castling',       icon: '♜', xp: 30, steps: 5, status: 'locked', desc: 'Move your king to safety while activating the rook.' },
@@ -119,6 +122,7 @@ const CHAPTERS: Chapter[] = [
     key: 'checkmates',
     title: 'Basic Checkmates',
     accentColor: '#EF4444',
+    accentRgb: '239,68,68',
     accentGradient: 'linear-gradient(135deg,#ef4444,#b91c1c)',
     lessons: [
       { id: 41, title: 'Ladder Mate',       icon: '♖', xp: 35, steps: 5, status: 'locked', desc: 'Two rooks take turns cutting off ranks in a staircase.' },
@@ -130,6 +134,7 @@ const CHAPTERS: Chapter[] = [
     key: 'openings',
     title: 'Opening Principles',
     accentColor: '#3B82F6',
+    accentRgb: '59,130,246',
     accentGradient: 'linear-gradient(135deg,#3b82f6,#1d4ed8)',
     lessons: [
       { id: 51, title: 'Control the Center',           icon: '♙', xp: 30, steps: 4, status: 'locked', desc: 'Control e4, d4, e5, d5 for maximum mobility.' },
@@ -517,7 +522,7 @@ function Sidebar({
       } else {
         const completedAll = completedCounts[ch.key] === ch.lessons.length && ch.lessons.length > 0
         // User override wins; default: collapse completed + locked, expand in-progress
-        result[ch.key] = stored.expandedChapters[ch.key] ?? !completedAll
+        result[ch.key] = stored.expandedChapters[ch.key] ?? (!completedAll && !!unlocked[ch.key])
       }
     }
     return result
@@ -625,7 +630,7 @@ function Sidebar({
                         padding: '6px 8px', borderRadius: 7,
                         marginBottom: 2, cursor: isLocked ? 'default' : 'pointer',
                         borderLeft: isLessonActive ? `3px solid ${ch.accentColor}` : '3px solid transparent',
-                        background: isLessonActive ? `rgba(${ch.key === 'basics' ? '34,197,94' : ch.key === 'specialMoves' ? '139,92,246' : ch.key === 'checkmates' ? '239,68,68' : '59,130,246'},0.1)` : 'transparent',
+                        background: isLessonActive ? `rgba(${ch.accentRgb},0.1)` : 'transparent',
                       }}
                     >
                       {/* State icon */}
