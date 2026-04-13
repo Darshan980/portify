@@ -231,6 +231,11 @@ const STYLES = `
       transition: none !important;
     }
   }
+  .lp-sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
   :focus-visible {
     outline: 2px solid #3B82F6;
     outline-offset: 2px;
@@ -389,7 +394,7 @@ function LessonCard({
             ? { background: 'rgba(59,130,246,0.2)', color: '#60a5fa' }
             : isLocked
             ? { background: 'rgba(107,114,128,0.15)', color: '#6b7280' }
-            : { background: 'rgba(34,197,94,0.12)', color: '#22c55e' }),
+            : { background: `${accentColor}1f`, color: accentColor }),
         }}>
           {isDone ? '✓ Done' : isActive ? 'Active' : isLocked ? 'Locked' : 'Start'}
         </div>
@@ -451,16 +456,17 @@ function LessonCard({
           <div className="lp-cta" style={{
             width: '100%', padding: '8px', borderRadius: 8,
             fontSize: 11, fontWeight: 800,
-            background: 'linear-gradient(135deg,#22c55e,#16a34a)', color: '#000',
+            background: accentGradient, color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
           }}>
-            <Play size={11} fill="#000" /> Start
+            <Play size={11} fill="#fff" /> Start
           </div>
         )}
         {isLocked && (
           <div
             role="button"
             aria-disabled="true"
+            aria-label={`${lesson.title} — locked`}
             style={{
               width: '100%', padding: '8px', borderRadius: 8,
               fontSize: 11, fontWeight: 800, textAlign: 'center' as const,
@@ -475,7 +481,7 @@ function LessonCard({
 
       {/* Hidden tooltip text for aria-describedby */}
       {isLocked && unlockMsg && (
-        <div id={`tooltip-${lesson.id}`} role="tooltip" style={{ display: 'none' }}>
+        <div id={`tooltip-${lesson.id}`} role="tooltip" className="lp-sr-only">
           {unlockMsg}
         </div>
       )}
