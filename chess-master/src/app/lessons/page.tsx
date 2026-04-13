@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react' // used in Tasks 2–6 components below
 import Link from 'next/link'
 import {
   ChevronDown, ChevronRight, Lock, Flame, Zap,
@@ -82,7 +82,7 @@ function saveSidebarState(state: SidebarState): void {
 function deriveCompletedCounts(chapters: Chapter[]): Record<ChapterKey, number> {
   const result = { basics: 0, specialMoves: 0, checkmates: 0, openings: 0 }
   for (const ch of chapters) {
-    result[ch.key as ChapterKey] = ch.lessons.filter(l => l.status === 'done').length
+    result[ch.key] = ch.lessons.filter(l => l.status === 'done').length
   }
   return result
 }
