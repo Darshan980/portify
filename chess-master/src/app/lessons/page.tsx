@@ -152,7 +152,170 @@ const XP_TO_NEXT       = 200
 const LEVEL            = 1
 const STREAK           = 1
 
-/* ─── Placeholder page (replace in later tasks) ─── */
+/* ─── Styles ────────────────────────────────────── */
+const STYLES = `
+  :root {
+    --lp-bg:        #0F172A;
+    --lp-surface:   #1E293B;
+    --lp-elevated:  #334155;
+    --lp-topbar:    #020617;
+    --lp-green:     #22C55E;
+    --lp-blue:      #3B82F6;
+    --lp-purple:    #8B5CF6;
+    --lp-red:       #EF4444;
+    --lp-gold:      #FBBF24;
+    --lp-text:      #F1F5F9;
+    --lp-secondary: #9CA3AF;
+    --lp-muted:     #6B7280;
+    --lp-disabled:  #374151;
+    --lp-border:    rgba(255,255,255,0.08);
+    --color-success: #22C55E;
+    --color-info:    #3B82F6;
+    --color-warning: #FBBF24;
+    --color-danger:  #EF4444;
+  }
+  @keyframes lp-fadeInScale {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes lp-fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .lp-card {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .lp-card-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    border-color: rgba(255,255,255,0.18) !important;
+  }
+  .lp-card-interactive:active { transform: scale(0.97); }
+  .lp-cta { transition: transform 0.18s ease; }
+  .lp-cta:hover  { transform: scale(1.04) translateY(-1px); }
+  .lp-cta:active { transform: scale(0.97); }
+  .lp-sidebar-item { transition: background 0.15s ease, color 0.15s ease; }
+  .lp-sidebar-item:hover { background: rgba(255,255,255,0.05) !important; }
+  .lp-tab { transition: all 0.18s ease; }
+  .lp-tab:hover { background: rgba(255,255,255,0.08) !important; }
+  .lp-unlock-anim { animation: lp-fadeInScale 0.3s ease forwards; }
+  /* Desktop: show sidebar, show all sections, hide tabs */
+  .lp-mobile-tabs    { display: none; }
+  .lp-desktop-sidebar { display: block; }
+  .lp-desktop-title   { display: block; }
+  .lp-section-basics, .lp-section-specialMoves,
+  .lp-section-checkmates, .lp-section-openings { display: block; }
+  /* Tablet: hide sidebar, show tabs, 2-col grid */
+  @media (max-width: 1024px) and (min-width: 641px) {
+    .lp-desktop-sidebar { display: none; }
+    .lp-mobile-tabs     { display: block; }
+    main { padding: 20px 0 !important; }
+  }
+  /* Mobile: hide sidebar, show tabs, single-col */
+  @media (max-width: 640px) {
+    .lp-desktop-sidebar { display: none; }
+    .lp-desktop-title   { display: none; }
+    .lp-mobile-tabs     { display: block; }
+    main { padding: 16px 0 !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  :focus-visible {
+    outline: 2px solid #3B82F6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+`
+
+/* ─── StickyTopBar ──────────────────────────────── */
+function StickyTopBar({ nextLesson }: { nextLesson: Lesson | null }) {
+  const xpPct = Math.min((TOTAL_XP / XP_TO_NEXT) * 100, 100)
+
+  return (
+    <div style={{
+      position: 'sticky', top: 0, zIndex: 100,
+      background: 'var(--lp-topbar)',
+      borderBottom: '1px solid var(--lp-border)',
+      padding: '10px 20px',
+      display: 'flex', alignItems: 'center', gap: 16,
+    }}>
+      {/* Level */}
+      <div style={{ textAlign: 'center', minWidth: 40 }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--lp-gold)', lineHeight: 1 }}>{LEVEL}</div>
+        <div style={{ fontSize: 10, color: 'var(--lp-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Level</div>
+      </div>
+
+      {/* Divider */}
+      <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+
+      {/* XP bar */}
+      <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--lp-gold)', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Zap size={11} /> {TOTAL_XP} / {XP_TO_NEXT} XP
+          </span>
+          <span style={{ fontSize: 11, color: 'var(--lp-muted)' }}>
+            {DONE_LESSONS} / {TOTAL_LESSONS} lessons
+          </span>
+        </div>
+        <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 99, height: 8, overflow: 'hidden' }}>
+          <div style={{
+            width: `${xpPct}%`, height: '100%', borderRadius: 99,
+            background: 'linear-gradient(90deg,#fbbf24,#f97316)',
+            transition: 'width 0.4s ease',
+          }} />
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+
+      {/* Streak */}
+      <div style={{ textAlign: 'center' }}>
+        <Flame size={16} color="#f97316" />
+        <div style={{ fontSize: 14, fontWeight: 800, color: '#f97316', lineHeight: 1 }}>{STREAK}</div>
+        <div style={{ fontSize: 10, color: 'var(--lp-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Streak</div>
+      </div>
+
+      {/* Continue Learning button */}
+      {nextLesson && (
+        <>
+          <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+          <Link href={`/lessons/${nextLesson.id}`} style={{ textDecoration: 'none' }}>
+            <button
+              className="lp-cta"
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
+                background: 'linear-gradient(135deg,#22c55e,#16a34a)',
+                color: '#000', fontSize: 12, fontWeight: 800,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Play size={11} fill="#000" /> Continue
+            </button>
+          </Link>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function LessonsPage() {
-  return <div style={{ color: '#fff', padding: 32 }}>Lessons page — in progress</div>
+  const nextLesson = getNextLesson(CHAPTERS)
+  return (
+    <>
+      <style>{STYLES}</style>
+      <div style={{ background: 'var(--lp-bg)', minHeight: '100vh' }}>
+        <StickyTopBar nextLesson={nextLesson} />
+        <div style={{ color: 'var(--lp-text)', padding: 32 }}>Components loading…</div>
+      </div>
+    </>
+  )
 }
