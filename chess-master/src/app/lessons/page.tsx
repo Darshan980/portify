@@ -169,10 +169,10 @@ const STYLES = `
     --lp-muted:     #6B7280;
     --lp-disabled:  #374151;
     --lp-border:    rgba(255,255,255,0.08);
-    --color-success: #22C55E;
-    --color-info:    #3B82F6;
-    --color-warning: #FBBF24;
-    --color-danger:  #EF4444;
+    --lp-color-success: #22C55E;
+    --lp-color-info:    #3B82F6;
+    --lp-color-warning: #FBBF24;
+    --lp-color-danger:  #EF4444;
   }
   @keyframes lp-fadeInScale {
     from { opacity: 0; transform: scale(0.96); }
@@ -220,6 +220,11 @@ const STYLES = `
     .lp-mobile-tabs     { display: block; }
     main { padding: 16px 0 !important; }
   }
+  /* Very small screens: shrink top bar */
+  @media (max-width: 480px) {
+    .lp-topbar-level, .lp-topbar-streak { display: none; }
+    .lp-topbar-divider-side { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation: none !important;
@@ -246,13 +251,13 @@ function StickyTopBar({ nextLesson }: { nextLesson: Lesson | null }) {
       display: 'flex', alignItems: 'center', gap: 16,
     }}>
       {/* Level */}
-      <div style={{ textAlign: 'center', minWidth: 40 }}>
+      <div className="lp-topbar-level" style={{ textAlign: 'center', minWidth: 40 }}>
         <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--lp-gold)', lineHeight: 1 }}>{LEVEL}</div>
         <div style={{ fontSize: 10, color: 'var(--lp-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Level</div>
       </div>
 
       {/* Divider */}
-      <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+      <div className="lp-topbar-divider-side" aria-hidden="true" style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
 
       {/* XP bar */}
       <div style={{ flex: 1 }}>
@@ -274,10 +279,10 @@ function StickyTopBar({ nextLesson }: { nextLesson: Lesson | null }) {
       </div>
 
       {/* Divider */}
-      <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+      <div className="lp-topbar-divider-side" aria-hidden="true" style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
 
       {/* Streak */}
-      <div style={{ textAlign: 'center' }}>
+      <div className="lp-topbar-streak" style={{ textAlign: 'center' }}>
         <Flame size={16} color="#f97316" />
         <div style={{ fontSize: 14, fontWeight: 800, color: '#f97316', lineHeight: 1 }}>{STREAK}</div>
         <div style={{ fontSize: 10, color: 'var(--lp-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Streak</div>
@@ -286,20 +291,20 @@ function StickyTopBar({ nextLesson }: { nextLesson: Lesson | null }) {
       {/* Continue Learning button */}
       {nextLesson && (
         <>
-          <div style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
-          <Link href={`/lessons/${nextLesson.id}`} style={{ textDecoration: 'none' }}>
-            <button
-              className="lp-cta"
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                background: 'linear-gradient(135deg,#22c55e,#16a34a)',
-                color: '#000', fontSize: 12, fontWeight: 800,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Play size={11} fill="#000" /> Continue
-            </button>
+          <div aria-hidden="true" style={{ width: 1, height: 32, background: 'var(--lp-border)' }} />
+          <Link
+            href={`/lessons/${nextLesson.id}`}
+            aria-label={`Continue: ${nextLesson.title}`}
+            className="lp-cta"
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              padding: '8px 14px', borderRadius: 8,
+              background: 'linear-gradient(135deg,#22c55e,#16a34a)',
+              color: '#000', fontSize: 12, fontWeight: 800,
+              whiteSpace: 'nowrap', textDecoration: 'none',
+            }}
+          >
+            <Play size={11} fill="#000" /> Continue
           </Link>
         </>
       )}
