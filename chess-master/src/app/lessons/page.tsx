@@ -312,6 +312,180 @@ function StickyTopBar({ nextLesson }: { nextLesson: Lesson | null }) {
   )
 }
 
+/* ─── LessonCard ────────────────────────────────── */
+function LessonCard({
+  lesson,
+  accentColor,
+  accentGradient,
+  unlockMsg,
+}: {
+  lesson: Lesson
+  accentColor: string
+  accentGradient: string
+  unlockMsg?: string
+}) {
+  const isLocked    = lesson.status === 'locked'
+  const isDone      = lesson.status === 'done'
+  const isActive    = lesson.status === 'active'
+  const isAvailable = lesson.status === 'available'
+  const isInteractive = !isLocked
+
+  const borderColor = isDone
+    ? 'rgba(34,197,94,0.3)'
+    : isActive
+    ? 'rgba(59,130,246,0.3)'
+    : isLocked
+    ? 'rgba(255,255,255,0.05)'
+    : 'rgba(255,255,255,0.08)'
+
+  const stripeGrad = isDone
+    ? 'linear-gradient(90deg,#22c55e,#16a34a)'
+    : isActive
+    ? 'linear-gradient(90deg,#3b82f6,#1d4ed8)'
+    : isLocked
+    ? 'rgba(255,255,255,0.06)'
+    : accentGradient
+
+  const progressColor = isActive
+    ? 'linear-gradient(90deg,#3b82f6,#1d4ed8)'
+    : 'linear-gradient(90deg,#22c55e,#16a34a)'
+
+  const completedSteps = lesson.completedSteps ?? 0
+  const progressPct    = lesson.steps > 0 ? (completedSteps / lesson.steps) * 100 : 0
+
+  const cardContent = (
+    <div
+      className={`lp-card${isInteractive ? ' lp-card-interactive' : ''}`}
+      style={{
+        background: 'var(--lp-surface)',
+        border: `1.5px solid ${borderColor}`,
+        borderRadius: 14,
+        padding: '16px 14px 14px',
+        position: 'relative',
+        overflow: 'hidden',
+        opacity: isLocked ? 0.55 : 1,
+        cursor: isLocked ? 'default' : 'pointer',
+      }}
+      title={isLocked && unlockMsg ? unlockMsg : undefined}
+      aria-describedby={isLocked && unlockMsg ? `tooltip-${lesson.id}` : undefined}
+    >
+      {/* Accent stripe */}
+      <div aria-hidden="true" style={{
+        position: 'absolute', top: 0, left: 0, right: 0, height: 3,
+        background: stripeGrad, borderRadius: '14px 14px 0 0',
+      }} />
+
+      {/* Header row */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10, marginTop: 2 }}>
+        <div aria-hidden="true" style={{ fontSize: 28, lineHeight: 1, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}>
+          {lesson.icon}
+        </div>
+        <div style={{
+          fontSize: 9, fontWeight: 800, letterSpacing: 0.8,
+          textTransform: 'uppercase', padding: '3px 8px', borderRadius: 99,
+          ...(isDone
+            ? { background: 'rgba(34,197,94,0.2)', color: '#22c55e' }
+            : isActive
+            ? { background: 'rgba(59,130,246,0.2)', color: '#60a5fa' }
+            : isLocked
+            ? { background: 'rgba(107,114,128,0.15)', color: '#6b7280' }
+            : { background: 'rgba(34,197,94,0.12)', color: '#22c55e' }),
+        }}>
+          {isDone ? '✓ Done' : isActive ? 'Active' : isLocked ? 'Locked' : 'Start'}
+        </div>
+      </div>
+
+      {/* Title */}
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--lp-text)', marginBottom: 3 }}>
+        {lesson.title}
+      </div>
+
+      {/* Description */}
+      <div style={{
+        fontSize: 11, color: 'var(--lp-muted)', lineHeight: 1.4, marginBottom: 12,
+        display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+      }}>
+        {lesson.desc}
+      </div>
+
+      {/* Progress bar */}
+      <div style={{ marginBottom: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--lp-muted)', marginBottom: 4 }}>
+          <span>{completedSteps}/{lesson.steps} steps</span>
+          {isDone && <span style={{ color: '#22c55e' }}>✓</span>}
+          {isActive && <span>{Math.round(progressPct)}%</span>}
+        </div>
+        <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 99, height: 4, overflow: 'hidden' }}>
+          <div style={{ width: `${progressPct}%`, height: '100%', borderRadius: 99, background: progressColor }} />
+        </div>
+      </div>
+
+      {/* XP */}
+      <div style={{ fontSize: 10, color: 'var(--lp-disabled)', fontWeight: 600, marginBottom: 10 }}>
+        +{lesson.xp} XP
+      </div>
+
+      {/* CTA */}
+      <div>
+        {isDone && (
+          <div style={{
+            width: '100%', padding: '8px', borderRadius: 8,
+            fontSize: 11, fontWeight: 800, textAlign: 'center' as const,
+            background: 'rgba(34,197,94,0.12)', color: '#22c55e',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+          }}>
+            <CheckCircle size={12} /> Completed
+          </div>
+        )}
+        {isActive && (
+          <button className="lp-cta" style={{
+            width: '100%', padding: '8px', borderRadius: 8, border: 'none', cursor: 'pointer',
+            fontSize: 11, fontWeight: 800,
+            background: 'linear-gradient(135deg,#3b82f6,#1d4ed8)', color: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+          }}>
+            <Play size={11} fill="#fff" /> Continue
+          </button>
+        )}
+        {isAvailable && (
+          <button className="lp-cta" style={{
+            width: '100%', padding: '8px', borderRadius: 8, border: 'none', cursor: 'pointer',
+            fontSize: 11, fontWeight: 800,
+            background: 'linear-gradient(135deg,#22c55e,#16a34a)', color: '#000',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+          }}>
+            <Play size={11} fill="#000" /> Start
+          </button>
+        )}
+        {isLocked && (
+          <div
+            role="button"
+            aria-disabled="true"
+            style={{
+              width: '100%', padding: '8px', borderRadius: 8,
+              fontSize: 11, fontWeight: 800, textAlign: 'center' as const,
+              background: 'rgba(107,114,128,0.1)', color: '#4b5563',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+            }}
+          >
+            <Lock size={11} /> Locked
+          </div>
+        )}
+      </div>
+
+      {/* Hidden tooltip text for aria-describedby */}
+      {isLocked && unlockMsg && (
+        <div id={`tooltip-${lesson.id}`} role="tooltip" style={{ display: 'none' }}>
+          {unlockMsg}
+        </div>
+      )}
+    </div>
+  )
+
+  if (isLocked) return cardContent
+  return <Link href={`/lessons/${lesson.id}`} style={{ textDecoration: 'none', display: 'block' }}>{cardContent}</Link>
+}
+
 export default function LessonsPage() {
   const nextLesson = getNextLesson(CHAPTERS)
   return (
