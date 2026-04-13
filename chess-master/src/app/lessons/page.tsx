@@ -438,24 +438,24 @@ function LessonCard({
           </div>
         )}
         {isActive && (
-          <button className="lp-cta" style={{
-            width: '100%', padding: '8px', borderRadius: 8, border: 'none', cursor: 'pointer',
+          <div className="lp-cta" style={{
+            width: '100%', padding: '8px', borderRadius: 8,
             fontSize: 11, fontWeight: 800,
             background: 'linear-gradient(135deg,#3b82f6,#1d4ed8)', color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
           }}>
             <Play size={11} fill="#fff" /> Continue
-          </button>
+          </div>
         )}
         {isAvailable && (
-          <button className="lp-cta" style={{
-            width: '100%', padding: '8px', borderRadius: 8, border: 'none', cursor: 'pointer',
+          <div className="lp-cta" style={{
+            width: '100%', padding: '8px', borderRadius: 8,
             fontSize: 11, fontWeight: 800,
             background: 'linear-gradient(135deg,#22c55e,#16a34a)', color: '#000',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
           }}>
             <Play size={11} fill="#000" /> Start
-          </button>
+          </div>
         )}
         {isLocked && (
           <div
